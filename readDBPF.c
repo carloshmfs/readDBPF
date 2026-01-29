@@ -21,6 +21,8 @@ typedef struct {
     int32_t  type_id;
     int32_t  group_id;
     int32_t  instance_id;
+    int32_t  second_instance_id;
+
     uint32_t file_offset;
     uint32_t file_size;
 } Entry;
@@ -44,7 +46,13 @@ int main(int argc, char* argv[])
     Header header = {};
     fread((void*)&header, sizeof(Header), 1, file);
 
-    printf("INDEX ENTRY COUNT: %d\nINDEX OFFSET: %d\nINDEX SIZE: %d\n", header.index_entry_count, header.index_offset, header.index_size);
+    fseek(file, header.index_offset, SEEK_SET);
+
+    Entry entry = {};
+    fread((void*)&entry, sizeof(Entry), 1, file);
+
+    printf("ENTRY INDEX VERSION: %d\n", header.index_major_version);
+    printf("ENTRY TYPE ID: %d\nENTRY GROUP ID: %d\nFILE OFFSET: %d\nFILE SIZE: %d\n", entry.type_id, entry.group_id, entry.file_offset, entry.file_size);
 
     fclose(file);
 
