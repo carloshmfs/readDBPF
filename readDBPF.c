@@ -1,4 +1,6 @@
+#include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <stdio.h>
 
 typedef struct {
@@ -46,13 +48,27 @@ int main(int argc, char* argv[])
     Header header = {};
     fread((void*)&header, sizeof(Header), 1, file);
 
-    fseek(file, header.index_offset, SEEK_SET);
+    printf("INDEX SIZE: %d\n", header.index_size);
 
-    Entry entry = {};
-    fread((void*)&entry, sizeof(Entry), 1, file);
+    const size_t entry_count = header.index_entry_count;
+    Entry* entries[entry_count];
+    for (size_t i = 0; i < entry_count; i++) {
+        Entry* entry = (Entry*)malloc(sizeof(Entry));
+        if (entry == NULL) {
+            fprintf(stderr, "ERROR: Could not allocate memory.\n");
+            return -1;
+        }
 
-    printf("ENTRY INDEX VERSION: %d\n", header.index_major_version);
-    printf("ENTRY TYPE ID: %d\nENTRY GROUP ID: %d\nFILE OFFSET: %d\nFILE SIZE: %d\n", entry.type_id, entry.group_id, entry.file_offset, entry.file_size);
+        fseek(file, header.index_offset + (sizeof(Entry) * i), SEEK_SET);
+        fread((void*)entry, sizeof(Entry), 1, file);
+        printf("i: %zu - read offset: %zu - file offset: %d\n", i, header.index_offset + (header.index_size * i), entry->file_offset);
+
+        entries[i] = entry;
+    }
+
+    for (size_t i = 0; i < entry_count; i++) {
+        free(entries[i]);
+    }
 
     fclose(file);
 
