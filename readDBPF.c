@@ -53,21 +53,13 @@ int main(int argc, char* argv[])
     const size_t entry_count = header.index_entry_count;
     Entry* entries[entry_count];
     for (size_t i = 0; i < entry_count; i++) {
-        Entry* entry = (Entry*)malloc(sizeof(Entry));
-        if (entry == NULL) {
-            fprintf(stderr, "ERROR: Could not allocate memory.\n");
-            return -1;
-        }
+        Entry entry = {};
 
         fseek(file, header.index_offset + (sizeof(Entry) * i), SEEK_SET);
-        fread((void*)entry, sizeof(Entry), 1, file);
-        printf("i: %zu - read offset: %zu - file offset: %d\n", i, header.index_offset + (header.index_size * i), entry->file_offset);
+        fread((void*)&entry, sizeof(Entry), 1, file);
+        printf("file offset: %d   file size: %d\n", entry.file_offset, entry.file_size);
 
-        entries[i] = entry;
-    }
-
-    for (size_t i = 0; i < entry_count; i++) {
-        free(entries[i]);
+        entries[i] = &entry;
     }
 
     fclose(file);
