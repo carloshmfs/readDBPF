@@ -29,6 +29,22 @@ typedef struct {
     uint32_t file_size;
 } Entry;
 
+void read_entry(FILE* file, Entry* entry, long index_offset, long index)
+{
+    fseek(file, index_offset + (sizeof(Entry) * index), SEEK_SET);
+    fread((void*)entry, sizeof(Entry), 1, file);
+    printf("file offset: %d   file size: %d\n", entry->file_offset, entry->file_size);
+}
+
+void read_entries(FILE* file, Entry** entries, int total_entries, long index_offset)
+{
+    for (size_t i = 0; i < total_entries; i++) {
+        Entry entry = {};
+        read_entry(file, &entry, index_offset, i);
+        entries[i] = &entry;
+    }
+}
+
 int main(int argc, char* argv[])
 {
     if (argc < 2) {
@@ -50,17 +66,8 @@ int main(int argc, char* argv[])
 
     printf("INDEX SIZE: %d\n", header.index_size);
 
-    const size_t entry_count = header.index_entry_count;
-    Entry* entries[entry_count];
-    for (size_t i = 0; i < entry_count; i++) {
-        Entry entry = {};
-
-        fseek(file, header.index_offset + (sizeof(Entry) * i), SEEK_SET);
-        fread((void*)&entry, sizeof(Entry), 1, file);
-        printf("file offset: %d   file size: %d\n", entry.file_offset, entry.file_size);
-
-        entries[i] = &entry;
-    }
+    Entry* entries[header.index_entry_count];
+    read_entries(file, entries, header.index_entry_count, header.index_offset);
 
     fclose(file);
 
